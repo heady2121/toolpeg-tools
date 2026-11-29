@@ -6,17 +6,8 @@ TOOLS registry so nav, footer, homepage cards, category pages, related-tool
 links and on-page SEO content can never drift out of sync with each other.
 """
 
-from tool_content import CONTENT, STYLE as TOOL_CONTENT_STYLE
-import html as _html
-import json
-import re
-from urllib.parse import urljoin
-
 SITE_NAME = "Toolpeg"
-# Change this ONE line when you move to your own domain (canonical, og:image and structured data all use it).
 SITE_DOMAIN = "https://toolpegtools.vercel.app"
-# Keep False until an ad network approves the site, so visitors and reviewers never see an empty "Ad space" box.
-SHOW_AD_SLOTS = False
 
 CATEGORY_INFO = {
     "image-tools": {"label": "Image Tools", "nav_key": "image"},
@@ -102,11 +93,11 @@ TOOLS = {
              faqs=[("Does this reduce file size?", "Splitting reduces size roughly in proportion to how many pages you extract, since it's separating pages rather than compressing them."),
                    ("Can I extract multiple separate ranges at once?", "Not in a single pass currently — run the tool again for a second range.")]),
         dict(slug="compress-pdf.html", label="Compress PDF", tag="Optimize",
-             card_desc="Shrink a PDF's file size \u2014 keep the text searchable, or re-render pages for the smallest file.",
-             about="Two ways to shrink a PDF. 'Keep text' mode recompresses the JPEG images inside your PDF and leaves text, fonts and links untouched, so the text stays selectable and searchable. It helps most on PDFs full of photos or scans stored as JPEG. 'Rasterize' mode rebuilds the PDF by rendering each page as an image at a quality you choose, which usually gets scans and image-heavy files much smaller but means text is no longer selectable or searchable.",
-             steps=["Drop a PDF file.", "Pick a mode \u2014 keep text searchable, or rasterize for the smallest file \u2014 and a quality level.", "Compress and download the smaller PDF."],
-             faqs=[("Will the text still be selectable afterward?", "In 'Keep text' mode, yes \u2014 only the JPEG images inside the PDF are recompressed, and text, fonts and links are untouched. In 'Rasterize' mode, no \u2014 each page becomes an image, so text can no longer be selected, searched or copied."),
-                   ("Which mode should I use?", "Start with 'Keep text'. If the result isn't much smaller, the PDF's size probably comes from something it doesn't touch, such as text and fonts, vector graphics, or images that aren't JPEG, and in that case the tool tells you it found nothing to save. If you don't need searchable text, 'Rasterize' often shrinks scans and image-heavy files much further.")]),
+             card_desc="Shrink a PDF's file size by re-rendering pages at a quality you choose.",
+             about="This compressor rebuilds your PDF by rendering each page as an image at a quality and resolution you control, then reassembling them into a new PDF. It works especially well on scanned documents and image-heavy PDFs. Because pages become images, text in the output is no longer selectable or searchable — for text documents where that matters, this isn't the right tool.",
+             steps=["Drop a PDF file.", "Choose a quality level.", "Compress and download the smaller PDF."],
+             faqs=[("Will the text still be selectable afterward?", "No — each page becomes an image, so text can no longer be selected, searched or copied. That trade-off is what makes the size reduction possible."),
+                   ("What kind of PDFs does this work best on?", "Scanned documents, photo-heavy PDFs, and anything where pages are already essentially images. For text-heavy PDFs you need to keep searchable, this isn't the right tool.")]),
     ],
     "student-tools": [
         dict(slug="gpa-calculator.html", label="GPA Calculator", tag="Grades",
@@ -168,57 +159,24 @@ TOOLS = {
     ],
 }
 
+# Batch 2 tools live in tools_extra.py and are merged into the registry here,
+# so nav/cards/search/related-tools/SEO blocks all see them automatically.
+from tools_extra import EXTRA_TOOLS
+for _cat, _items in EXTRA_TOOLS.items():
+    TOOLS[_cat].extend(_items)
+
 TOOL_INDEX = {t["slug"]: (cat, t) for cat, items in TOOLS.items() for t in items}
-
-# Hand-picked "Related tools" per tool (up to 4, in display order). Keyed by slug;
-# a pick may live in another category. A tool missing here falls back to the
-# first four siblings in its own category. An empty list hides the section.
-RELATED = {
-    # Image tools
-    "jpg-to-png.html": ["png-to-jpg.html", "jpg-to-webp.html", "image-compressor.html", "image-resizer.html"],
-    "png-to-jpg.html": ["jpg-to-png.html", "image-compressor.html", "image-resizer.html", "jpg-to-pdf.html"],
-    "jpg-to-webp.html": ["png-to-webp.html", "webp-to-jpg.html", "image-compressor.html", "image-resizer.html"],
-    "webp-to-jpg.html": ["jpg-to-webp.html", "png-to-jpg.html", "image-compressor.html", "image-resizer.html"],
-    "png-to-webp.html": ["jpg-to-webp.html", "image-compressor.html", "image-resizer.html", "png-to-jpg.html"],
-    "image-compressor.html": ["image-resizer.html", "image-cropper.html", "jpg-to-webp.html", "compress-pdf.html"],
-    "image-resizer.html": ["image-compressor.html", "image-cropper.html", "png-to-jpg.html", "jpg-to-webp.html"],
-    "image-cropper.html": ["image-resizer.html", "image-compressor.html", "png-to-jpg.html", "jpg-to-pdf.html"],
-    # PDF tools
-    "pdf-to-jpg.html": ["jpg-to-pdf.html", "split-pdf.html", "merge-pdf.html", "compress-pdf.html"],
-    "jpg-to-pdf.html": ["pdf-to-jpg.html", "merge-pdf.html", "compress-pdf.html", "image-compressor.html"],
-    "merge-pdf.html": ["split-pdf.html", "compress-pdf.html", "jpg-to-pdf.html", "pdf-to-jpg.html"],
-    "split-pdf.html": ["merge-pdf.html", "compress-pdf.html", "pdf-to-jpg.html", "jpg-to-pdf.html"],
-    "compress-pdf.html": ["merge-pdf.html", "split-pdf.html", "pdf-to-jpg.html", "image-compressor.html"],
-    # Student tools
-    "gpa-calculator.html": ["cgpa-calculator.html", "grade-calculator.html", "percentage-calculator.html", "attendance-calculator.html"],
-    "cgpa-calculator.html": ["gpa-calculator.html", "grade-calculator.html", "percentage-calculator.html", "attendance-calculator.html"],
-    "percentage-calculator.html": ["grade-calculator.html", "gpa-calculator.html", "standard-deviation-calculator.html", "scientific-calculator.html"],
-    "grade-calculator.html": ["gpa-calculator.html", "cgpa-calculator.html", "percentage-calculator.html", "attendance-calculator.html"],
-    "attendance-calculator.html": ["grade-calculator.html", "percentage-calculator.html", "gpa-calculator.html", "cgpa-calculator.html"],
-    "age-calculator.html": ["scientific-calculator.html", "percentage-calculator.html", "standard-deviation-calculator.html", "gpa-calculator.html"],
-    "standard-deviation-calculator.html": ["scientific-calculator.html", "percentage-calculator.html", "grade-calculator.html", "gpa-calculator.html"],
-    "scientific-calculator.html": ["percentage-calculator.html", "standard-deviation-calculator.html", "age-calculator.html", "gpa-calculator.html"],
-    # QR tools (only one tool in the category, so nothing to suggest yet)
-    "qr-code-generator.html": [],
-}
-
-# Fail loudly at build time on a typo, rather than silently dropping a card.
-for _slug, _picks in RELATED.items():
-    assert _slug in TOOL_INDEX, f"RELATED: unknown tool {_slug!r}"
-    for _p in _picks:
-        assert _p in TOOL_INDEX, f"RELATED[{_slug!r}]: unknown pick {_p!r}"
-        assert _p != _slug, f"RELATED[{_slug!r}]: lists itself"
 
 TAG_ICON = {
     "Convert": "\U0001F504", "Optimize": "\u26A1", "Resize": "\U0001F4D0",
     "Edit": "\U0001F58C\uFE0F", "Combine": "\U0001F517", "Split": "\u2702\uFE0F",
     "Grades": "\U0001F393", "Dates": "\U0001F4C5", "Statistics": "\U0001F4CA",
-    "Math": "\U0001F9EE", "Generate": "\U0001F4F1",
+    "Math": "\U0001F9EE", "Generate": "\U0001F4F1", "Text": "\U0001F4DD",
 }
 CATEGORY_ICON = {"image-tools": "\U0001F5BC\uFE0F", "pdf-tools": "\U0001F4C4", "student-tools": "\U0001F393", "qr-tools": "\U0001F4F1"}
 
 GITHUB_URL = "https://github.com/heady2121/toolpeg-tools"
-ASSET_V = "202611031215"  # bump on every release; forces browsers/CDN to refetch CSS+JS
+ASSET_V = "202611291755"  # bump on every release; forces browsers/CDN to refetch CSS+JS
 
 NAV_ITEMS = [("home", "Home", "index.html")] + [
     (info["nav_key"], info["label"], f"{cat}/index.html") for cat, info in CATEGORY_INFO.items()
@@ -312,71 +270,8 @@ def FOOTER(depth):
 """
 
 
-# ----------------------------------------------------------- structured data
-APP_CATEGORY = {
-    "image-tools": "MultimediaApplication",
-    "pdf-tools": "BusinessApplication",
-    "student-tools": "EducationalApplication",
-    "qr-tools": "UtilitiesApplication",
-}
-
-
-def _jsonld(data):
-    """One JSON-LD <script> block. '</' is escaped so text can never close the tag early."""
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return f'<script type="application/ld+json">{payload}</script>\n'
-
-
-def _breadcrumb_ld(body, canonical):
-    """BreadcrumbList built from the page's own visible breadcrumb (<p class="breadcrumb">),
-    so the markup always matches what visitors see. Pages without one (home, 404) get none."""
-    m = re.search(r'<p class="breadcrumb">(.*?)</p>', body, re.S)
-    if not m:
-        return ""
-    items = []
-    parts = m.group(1).split(" / ")
-    for i, part in enumerate(parts):
-        link = re.search(r'<a href="([^"]+)"[^>]*>(.*?)</a>', part, re.S)
-        name = _html.unescape(re.sub(r"<[^>]+>", "", link.group(2) if link else part)).strip()
-        if link:
-            url = urljoin(canonical, link.group(1))
-            if url.endswith("/index.html"):
-                url = url[: -len("index.html")]
-        else:
-            url = canonical  # last crumb is the current page
-        items.append({"@type": "ListItem", "position": i + 1, "name": name, "item": url})
-    return _jsonld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items})
-
-
-def _tool_ld(slug, description, canonical):
-    """FAQPage + SoftwareApplication for a tool page, from the same TOOLS registry that renders the page."""
-    category, tool = TOOL_INDEX[slug]
-    faq = {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
-            for q, a in tool["faqs"]
-        ],
-    }
-    app = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": f"{tool['label']} \u2014 {SITE_NAME}",
-        "url": canonical,
-        "description": _html.unescape(description),
-        "applicationCategory": APP_CATEGORY.get(category, "UtilitiesApplication"),
-        "operatingSystem": "Any (runs in a web browser)",
-        "browserRequirements": "Requires JavaScript",
-        "isAccessibleForFree": True,
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-    }
-    return _jsonld(app) + _jsonld(faq)
-
-
 def PAGE(title, description, canonical_path, depth, active, body, head_extra="", foot_scripts=""):
     canonical = f"{SITE_DOMAIN}/{canonical_path}"
-    head_extra = _breadcrumb_ld(body, canonical) + head_extra
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -397,9 +292,7 @@ def PAGE(title, description, canonical_path, depth, active, body, head_extra="",
 <meta property="og:image:alt" content="Toolpeg — free image, PDF and student tools that run in your browser">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE_DOMAIN}/og-image.png">
-<link rel="icon" href="{depth}favicon.ico" sizes="48x48">
-<link rel="icon" href="{depth}favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="{depth}apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F172A'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%234F46E5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="{depth}css/style.css?v={ASSET_V}">
 {head_extra}</head>
 <body>
@@ -434,34 +327,8 @@ def _extra_seo_block(slug):
     faq_html = "\n          ".join(
         f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in tool["faqs"]
     )
-    if slug in RELATED:
-        picks = RELATED[slug]
-    else:  # fallback for a tool nobody has hand-picked yet
-        picks = [t["slug"] for t in TOOLS[category] if t["slug"] != slug][:4]
-    cards = []
-    for pick in picks:
-        pick_cat, pick_tool = TOOL_INDEX[pick]
-        href = pick if pick_cat == category else f"../{pick_cat}/{pick}"
-        cards.append(peg_card(href, pick_tool))
-    related_html = "\n".join(cards)
-    related_section = f"""
-  <section class="section" style="border-top:1px solid var(--border)">
-    <div class="wrap">
-      <div class="section-head"><h2>Related tools</h2></div>
-      <div class="tool-grid">
-{related_html}
-      </div>
-    </div>
-  </section>
-""" if cards else ""
-    ad_slot_html = ('''      <div class="ad-slot" aria-hidden="true">
-        <span>Ad space</span>
-        <!-- Once you're approved by an ad network, paste its script/ad-unit tag here. -->
-      </div>
-''' if SHOW_AD_SLOTS else "")
-    content = CONTENT.get(slug, "")
-    content_html = (f'      <div class="prose tool-content" style="max-width:720px">\n{TOOL_CONTENT_STYLE}{content}\n      </div>\n'
-                    if content else "")
+    others = [t for t in TOOLS[category] if t["slug"] != slug][:4]
+    related_html = "\n".join(peg_card(t["slug"], t) for t in others)
     return f"""
   <section class="section tool-extra-section">
     <div class="wrap">
@@ -469,7 +336,7 @@ def _extra_seo_block(slug):
         <h2 style="margin-top:0">About this tool</h2>
         <p>{tool['about']}</p>
       </div>
-{content_html}      <div class="how-it-works">
+      <div class="how-it-works">
         <h2>How it works</h2>
         <ol class="steps-list">
             {steps_html}
@@ -479,18 +346,28 @@ def _extra_seo_block(slug):
         <h2>Frequently asked questions</h2>
           {faq_html}
       </div>
-{ad_slot_html}    </div>
+      <div class="ad-slot" aria-hidden="true">
+        <span>Ad space</span>
+        <!-- Once you're approved by an ad network, paste its script/ad-unit tag here. -->
+      </div>
+    </div>
   </section>
-{related_section}"""
+  <section class="section" style="border-top:1px solid var(--border)">
+    <div class="wrap">
+      <div class="section-head"><h2>Related tools</h2></div>
+      <div class="tool-grid">
+{related_html}
+      </div>
+    </div>
+  </section>
+"""
 
 
 def TOOL_PAGE(title, description, canonical_path, depth, active, body, slug, foot_scripts=""):
     """Like PAGE(), but for a tool page: appends the About/How-it-works/FAQ/
     ad-slot/related-tools block automatically, driven by TOOLS[category][slug]."""
     extra = _extra_seo_block(slug)
-    canonical = f"{SITE_DOMAIN}/{canonical_path}"
-    return PAGE(title, description, canonical_path, depth, active, body + extra,
-                head_extra=_tool_ld(slug, description, canonical), foot_scripts=foot_scripts)
+    return PAGE(title, description, canonical_path, depth, active, body + extra, foot_scripts=foot_scripts)
 
 
 def write(path, html):
