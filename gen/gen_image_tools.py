@@ -67,7 +67,7 @@ def gen_format_convert(slug, from_fmt, to_fmt, to_mime, title, desc, accept, qua
   </div>
 </main>
 """
-    script = f"""<script src="../js/file-utils.js?v=202611031215"></script>
+    script = f"""<script src="../js/file-utils.js?v=202611291755"></script>
 <script>
 (function(){{
   const dz = document.getElementById('dz');
@@ -195,7 +195,7 @@ def gen_compressor():
   </div>
 </main>
 """
-    script = """<script src="../js/file-utils.js?v=202611031215"></script>
+    script = """<script src="../js/file-utils.js?v=202611291755"></script>
 <script>
 (function(){
   const dz = document.getElementById('dz');
@@ -336,7 +336,7 @@ def gen_resizer():
   </div>
 </main>
 """
-    script = """<script src="../js/file-utils.js?v=202611031215"></script>
+    script = """<script src="../js/file-utils.js?v=202611291755"></script>
 <script>
 (function(){
   const dz = document.getElementById('dz');
@@ -467,7 +467,7 @@ def gen_cropper():
   </div>
 </main>
 """
-    script = """<script src="../js/file-utils.js?v=202611031215"></script>
+    script = """<script src="../js/file-utils.js?v=202611291755"></script>
 <script>
 (function(){
   const dz = document.getElementById('dz');
