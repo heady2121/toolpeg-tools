@@ -283,5 +283,24 @@ article.prose{max-width:680px}
   .footer-grid{grid-template-columns:1fr 1fr}
   .trust-grid{grid-template-columns:1fr 1fr}
 }
-/* Hidden until an ad network approves the site. Delete this rule to bring the slot back. */
-.ad-slot { display: none !important; }
+
+/* ---------------- batch 2 tools: text stats, tables, code areas ---------------- */
+.textarea-lg{min-height:280px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:var(--primary-tint);border:1px solid var(--primary-tint-border);border-radius:var(--radius-sm);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stat-num{font-size:22px;font-weight:800;color:var(--primary);line-height:1.15;word-break:break-word}
+.stat-label{font-size:12px;font-weight:600;color:var(--text-muted)}
+.panel-title{font-size:15px;margin:0 0 12px}
+.kw-list{margin:0;padding-left:20px;font-size:14px;color:var(--text)}
+.kw-list li{padding:2px 0}
+.kw-list .kw-count{color:var(--text-muted);font-size:12.5px;margin-left:6px}
+.limit-msg{font-size:13.5px;font-weight:600;margin:0 0 14px;min-height:20px;color:var(--text-muted)}
+.limit-msg.over{color:var(--danger)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto;margin:16px 0}
+.data-table{width:100%;border-collapse:collapse;font-size:14px}
+.data-table th,.data-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+.data-table th{font-size:12.5px;color:var(--text-muted);font-weight:600}
+.code-area{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+.canvas-preview{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.dims{font-size:13px;color:var(--text-muted);margin-top:10px;text-align:center}
