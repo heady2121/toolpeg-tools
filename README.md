@@ -6,9 +6,9 @@ Free, browser-based tools for images, PDFs, QR codes and everyday student calcul
 
 ## What's here
 
-- **Image tools** — JPG↔PNG, JPG/PNG↔WebP, compressor, resizer, cropper
-- **PDF tools** — PDF→JPG, JPG→PDF, merge, split, compress
-- **Student tools** — GPA, CGPA, percentage, final grade, attendance, age, standard deviation, and a full scientific calculator
+- **Image tools** — JPG↔PNG, JPG/PNG↔WebP, compressor, resizer, cropper, rotate/flip, image↔Base64
+- **PDF tools** — PDF→JPG, JPG→PDF, merge, split, compress, rotate, delete pages
+- **Student tools** — GPA, CGPA, percentage, final grade, attendance, aggregate, CGPA↔percentage, percentage→GPA, word counter, age, standard deviation, and a full scientific calculator
 - **QR tools** — QR code generator (link / text / Wi-Fi)
 - **Guides** — a few short articles supporting the tools above
 
@@ -48,6 +48,7 @@ python3 gen_pdf_tools.py
 python3 gen_student_tools.py
 python3 gen_qr_tools.py
 python3 gen_guides.py
+python3 gen_extra_tools.py
 ```
 
 This overwrites the HTML files in place. There's no `npm install` or dev server required to run the site itself — it's static files you can open directly or deploy as-is.
