@@ -208,10 +208,10 @@ def gen_home():
   </section>
 </main>
 """
-    script = """<script src="js/search.js?v=202611031215"></script>\n"""
+    script = """<script src="js/search.js?v=202611291755"></script>\n"""
     html = PAGE(
         title="Toolpeg — Free Image, PDF & Student Tools (No Sign-up)",
-        description="Free browser-based tools: JPG/PNG/WebP converters, image compressor and resizer, merge/split/compress PDF, GPA and CGPA calculators, and a QR code generator.",
+        description="Free browser-based tools: JPG/PNG/WebP converters, image compressor and resizer, merge/split/compress PDF, GPA and CGPA calculators, QR code generator, and more.",
         canonical_path="",
         depth="",
         active="home",
@@ -251,17 +251,17 @@ def gen_categories():
     gen_category(
         "image-tools", "image", "Image Tools",
         "{n:02d} free tools", "Image tools",
-        "Convert between JPG, PNG and WebP, compress large photos, resize to exact dimensions, or crop to a ratio &mdash; all processed locally in your browser.",
+        "Convert between JPG, PNG and WebP, compress, resize, crop, rotate or flip images, and encode them to Base64 &mdash; all processed locally in your browser.",
     )
     gen_category(
         "pdf-tools", "pdf", "PDF Tools",
         "{n:02d} free tools", "PDF tools",
-        "Turn PDFs into images, images into PDFs, merge or split documents, and compress oversized files without installing anything.",
+        "Turn PDFs into images, images into PDFs, merge, split, rotate or compress documents, and delete unwanted pages without installing anything.",
     )
     gen_category(
         "student-tools", "student", "Student Tools",
         "{n:02d} free calculators", "Student tools",
-        "GPA, CGPA, percentage, final grade and attendance calculators, plus age, standard deviation and a full scientific calculator &mdash; built for coursework.",
+        "GPA, CGPA, percentage, final grade, attendance and aggregate calculators, CGPA and percentage converters, a word counter and a full scientific calculator &mdash; built for coursework.",
     )
     gen_category(
         "qr-tools", "qr", "QR Tools",
@@ -342,9 +342,7 @@ def gen_privacy():
       <h2>Information we collect</h2>
       <p>Like most websites, we may use cookies and similar technology, third-party analytics, and advertising partners to understand aggregate traffic and to display ads. These services may collect information such as your IP address, browser type, and pages visited.</p>
       <h2>Advertising</h2>
-      <p>This site uses, or may in future use, Google AdSense to show ads. Third-party vendors, including Google, use cookies to serve ads based on a visitor&rsquo;s previous visits to this site or other sites. Google&rsquo;s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the internet.</p>
-      <p>You can opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>, or opt out of some third-party vendors&rsquo; use of cookies for personalized advertising at <a href="https://www.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>. To learn how Google uses data from sites that use its services, see <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses information from sites or apps that use our services</a>.</p>
-      <p>Visitors in the European Economic Area, the United Kingdom and Switzerland may be shown a consent message before personalized ads are served, and can change that choice at any time. Other ad networks, if we add any, may also use cookies or similar technology for the same purposes, and their own privacy policies apply to that data.</p>
+      <p>This site may show ads served by third-party advertising networks, including header-bidding networks that run a real-time auction among multiple ad buyers for each ad slot. Those networks and buyers may use cookies, device identifiers, or similar technology to personalize the ads you see, and may collect information such as approximate location or interest data for that purpose. You can control cookie preferences through your browser settings.</p>
       <h2>Third-party links</h2>
       <p>This site may link to third-party sites. We aren't responsible for the content or privacy practices of those sites.</p>
       <h2>Your choices</h2>
